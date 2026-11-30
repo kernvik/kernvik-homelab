@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[1]
 LABS = [
     "01-linux", "02-docker", "03-ssh-git", "04-monitoring",
-    "05-incident", "06-persistence", "07-integration",
+    "05-incident", "06-persistence", "07-integration", "08-backup",
 ]
 
 
@@ -21,10 +21,10 @@ class DocumentationTests(unittest.TestCase):
                 self.assertIn(f"{folder}/README.md", index)
                 for heading in ["## Задача", "## Результат", "## Критерии приёмки"]:
                     self.assertIn(heading, doc)
-                status = "Частично проверено" if i == 7 else "Проверено"
+                status = "Частично проверено" if i in (7, 8) else "Проверено"
                 self.assertIn(f"**Статус:** {status}\n", doc)
                 self.assertIn("- [x]", doc)
-                if i == 7:
+                if i in (7, 8):
                     self.assertIn("- [ ]", doc)
         self.assertIn("Частично проверено", index)
 

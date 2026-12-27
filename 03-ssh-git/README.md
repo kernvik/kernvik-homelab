@@ -15,14 +15,20 @@ ls -la ~/.ssh
 Если подходящий ключ уже существует, использую его согласно локальной политике доступа. Если нет, создаю отдельный ключ Ed25519; существующий приватный ключ не перезаписываю.
 
 ```bash
-ssh-keygen -t ed25519 -C "homelab"
-cat ~/.ssh/id_ed25519.pub
+key="$HOME/.ssh/kernvik-homelab-ed25519"
+if [ -e "$key" ] || [ -L "$key" ] || [ -e "$key.pub" ] || [ -L "$key.pub" ]; then
+    printf "%s\n" "Файл уже существует: остановись и выбери другое имя." >&2
+else
+    install -d -m 700 "$HOME/.ssh" &&
+    ssh-keygen -t ed25519 -C "homelab" -f "$key" &&
+    cat "$key.pub"
+fi
 ```
 
-Рекомендую парольную фразу. В GitHub Settings → SSH and GPG keys добавляю только публичный ключ. При первом подключении сверяю отпечаток сервера с [официальными отпечатками GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints).
+Рекомендую парольную фразу. Если указанное имя уже занято, не продолжай последующие команды до проверки ключа или выбора нового уникального пути. В GitHub Settings → SSH and GPG keys добавляю только публичный ключ. При первом подключении сверяю отпечаток сервера с [официальными отпечатками GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints).
 
 ```bash
-ssh -T git@github.com
+ssh -i "$HOME/.ssh/kernvik-homelab-ed25519" -o IdentitiesOnly=yes -T git@github.com
 ```
 
 GitHub подтверждает аутентификацию, но не предоставляет shell. Ненулевой код завершения этого специального теста сам по себе не означает отказ аутентификации.
@@ -30,11 +36,10 @@ GitHub подтверждает аутентификацию, но не пред
 Пример повторения на публичном репозитории лаборатории:
 
 ```bash
-mkdir -p ~/projects
-cd ~/projects
-git clone git@github.com:kernvik/kernvik-monitoring.git
-cd kernvik-monitoring
-git status
+mkdir -p ~/projects && cd ~/projects &&
+GIT_SSH_COMMAND='ssh -i "$HOME/.ssh/kernvik-homelab-ed25519" -o IdentitiesOnly=yes' \
+    git clone git@github.com:kernvik/kernvik-monitoring.git &&
+cd kernvik-monitoring && git status
 ```
 
 ## Диагностика
